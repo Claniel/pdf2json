@@ -71,10 +71,24 @@ describe("Check boxes with the same name", () => {
 		assert.deepStrictEqual(checked, [false, true, false]);
 	});
 
-	it("should use the appearance state when a widget has a value of its own", async () => {
-		const entries = ["/V /Off /AS /Single", "/V /Off /AS /Off", "/AS /Off"];
+	it("should use the value of the field when a widget has an outdated value of its own", async () => {
+		const entries = ["/V /Off /AS /Single", "/V /Joint /AS /Off", "/AS /Off"];
 		const { checked } = await parseBoxes(buildGroup("/V /Single", states, entries));
 		assert.deepStrictEqual(checked, [true, false, false]);
+	});
+
+	it("should use the value of the field when an appearance state is outdated", async () => {
+		const entries = ["/AS /Single", "/AS /Off", "/AS /Off"];
+		const { checked } = await parseBoxes(buildGroup("/V /Joint", states, entries));
+		assert.deepStrictEqual(checked, [false, true, false]);
+	});
+
+	it("should read boxes without appearance states", async () => {
+		const refs = "5 0 R 6 0 R";
+		const box = "<< /Type /Annot /Subtype /Widget /Rect [72 600 84 612] /F 4 /Parent 4 0 R >>";
+		const field = `<< /FT /Btn /T (status) /V /Yes /Kids [${refs}] >>`;
+		const { checked } = await parseBoxes(buildPdf([field, box, box], "4 0 R", refs));
+		assert.deepStrictEqual(checked, [true, true]);
 	});
 
 	it("should check all boxes that have the selected state", async () => {
